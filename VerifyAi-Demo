@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VerifyAI — Project Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+  body {
+    background:
+      radial-gradient(circle at 8% 10%, rgba(124,58,237,.20), transparent 30%),
+      radial-gradient(circle at 90% 8%, rgba(6,182,212,.22), transparent 30%),
+      radial-gradient(circle at 78% 88%, rgba(236,72,153,.18), transparent 32%),
+      #F5F3FF;
+    color: #111827; padding: 24px 16px 70px;
+  }
+  .wrap { max-width: 1150px; margin: auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .logo {
+    width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center;
+    font-size: 26px; color: white;
+    background: linear-gradient(135deg, #7C3AED, #2563EB, #06B6D4);
+    box-shadow: 0 10px 24px rgba(124,58,237,.25);
+  }
+  h1 {
+    font-size: 30px;
+    background: linear-gradient(90deg, #7C3AED, #2563EB, #06B6D4);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .tagline { color: #6B7280; font-size: 14px; margin-top: 2px; }
+  .badge {
+    background: linear-gradient(90deg, #F59E0B, #EC4899); color: white; font-weight: 800;
+    padding: 8px 15px; border-radius: 999px; font-size: 13px;
+  }
+  .hero {
+    background: linear-gradient(120deg, #7C3AED, #2563EB 55%, #06B6D4);
+    color: white; border-radius: 26px; padding: 30px; margin-bottom: 20px;
+    box-shadow: 0 14px 30px rgba(76,29,149,.18);
+  }
+  .hero h2 { font-size: clamp(25px, 4vw, 38px); line-height: 1.15; }
+  .hero p { margin-top: 10px; opacity: .94; max-width: 730px; }
+  .pills { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,.17); border: 1px solid rgba(255,255,255,.35);
+    padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  }
+  .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: white; border: 1px solid #E5E7EB; border-radius: 20px;
+    padding: 20px; box-shadow: 0 10px 26px rgba(76,29,149,.10);
+  }
+  .card h3 { font-size: 17px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .small { color: #6B7280; font-size: 13px; }
+  textarea {
+    width: 100%; min-height: 190px; border: 2px solid #E5E7EB; border-radius: 15px;
+    padding: 14px; font: inherit; resize: vertical; background: #FAFAFF; outline: none;
+  }
+  textarea:focus { border-color: #7C3AED; box-shadow: 0 0 0 4px rgba(124,58,237,.12); }
+  .input-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .input-box {
+    flex: 1; min-width: 220px; border: 2px solid #E5E7EB; border-radius: 14px;
+    padding: 12px 14px; font: inherit; background: #FAFAFF; outline: none;
+  }
+  .input-box:focus { border-color: #2563EB; }
+  .btn {
+    border: none; cursor: pointer; font-weight: 800; color: white; border-radius: 15px;
+    padding: 14px 18px; transition: .2s;
+  }
+  .primary {
+    width: 100%; margin-top: 14px; font-size: 16px;
+    background: linear-gradient(90deg, #7C3AED, #EC4899, #F59E0B);
+    box-shadow: 0 12px 22px rgba(236,72,153,.25);
+  }
+  .primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .meter-card { background: linear-gradient(145deg, white, #F5F3FF); border: 2px solid rgba(124,58,237,.18); }
+  .ring {
+    width: 170px; height: 170px; margin: 8px auto 13px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: conic-gradient(#10B981 0deg, #10B981 0deg, #E5E7EB 0deg 360deg);
+    transition: background 1.1s ease;
+  }
+  .inner {
+    width: 130px; height: 130px; border-radius: 50%; background: white;
+    display: grid; place-items: center; text-align: center;
+    box-shadow: inset 0 0 0 6px rgba(124,58,237,.08);
+  }
+  .score { font-size: 38px; font-weight: 900; color: #7C3AED; }
+  .score-label { font-size: 11px; font-weight: 800; color: #6B7280; }
+  .verdict { text-align: center; font-size: 22px; font-weight: 900; color: #2563EB; }
+  .scale {
+    height: 12px; border-radius: 999px; margin: 16px 0 8px; position: relative;
+    background: linear-gradient(90deg, #EF4444, #F59E0B, #10B981);
+  }
+  .marker {
+    position: absolute; top: -7px; width: 26px; height: 26px; border-radius: 50%;
+    background: white; border: 4px solid #7C3AED; transform: translateX(-50%);
+    transition: left 1.1s ease; box-shadow: 0 4px 10px rgba(0,0,0,.15);
+  }
+  .signals { display: grid; gap: 8px; margin-top: 15px; }
+  .signal { padding: 10px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 650; opacity: 0; animation: appear .5s forwards; }
+  .good { background: #ECFDF5; color: #065F46; }
+  .warn { background: #FFFBEB; color: #92400E; }
+  .bad { background: #FEF2F2; color: #991B1B; }
+  @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .result { display: none; margin-top: 20px; }
+  .result.show { display: block; animation: fade .45s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .claims { display: grid; gap: 11px; margin-top: 10px; }
+  .claim { padding: 13px 15px; border-radius: 13px; background: #F8FAFC; border-left: 5px solid #06B6D4; }
+  .claim.supported { border-color: #10B981; }
+  .claim.needs { border-color: #2563EB; }
+  .claim.unsupported { border-color: #EF4444; }
+  .claim strong { display: block; margin-bottom: 5px; }
+  .status { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; }
+  .resources { display: grid; gap: 9px; margin-top: 10px; }
+  .resource {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    color: white; text-decoration: none; font-weight: 750; padding: 13px 15px;
+    border-radius: 14px; transition: .2s;
+  }
+  .resource:hover { transform: translateX(4px); }
+  .r1 { background: linear-gradient(90deg, #2563EB, #06B6D4); }
+  .r2 { background: linear-gradient(90deg, #7C3AED, #EC4899); }
+  .r3 { background: linear-gradient(90deg, #F59E0B, #EF4444); }
+  .r4 { background: linear-gradient(90deg, #10B981, #06B6D4); }
+  .videos { display: grid; gap: 9px; margin-top: 10px; }
+  .video {
+    display: flex; gap: 11px; align-items: center; text-decoration: none; color: inherit;
+    background: #F8FAFC; border: 1px solid #E5E7EB; padding: 11px; border-radius: 13px; transition: .2s;
+  }
+  .video:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+  .vicon {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #EC4899, #7C3AED); color: white; font-size: 17px;
+  }
+  .chat { display: flex; flex-direction: column; height: 430px; margin-top: 20px; }
+  .log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; padding: 4px 2px 10px; }
+  .msg { max-width: 85%; padding: 12px 15px; border-radius: 16px; font-size: 14px; line-height: 1.5; }
+  .bot { align-self: flex-start; background: #F3E8FF; border: 1px solid #E9D5FF; border-bottom-left-radius: 4px; }
+  .user { align-self: flex-end; color: white; background: linear-gradient(90deg, #7C3AED, #2563EB); border-bottom-right-radius: 4px; }
+  .chat-row { display: flex; gap: 8px; margin-top: 10px; }
+  .chat-row input { flex: 1; border: 2px solid #E5E7EB; border-radius: 14px; padding: 12px 14px; font: inherit; outline: none; }
+  .chat-row input:focus { border-color: #7C3AED; }
+  .send {
+    width: 50px; border: none; border-radius: 14px; color: white; cursor: pointer;
+    background: linear-gradient(135deg, #7C3AED, #EC4899); font-size: 17px;
+  }
+  .notice {
+    margin-top: 11px; padding: 11px 13px; border-radius: 12px; font-size: 13px;
+    background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE;
+  }
+  footer { text-align: center; margin-top: 28px; color: #6B7280; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">✅</div>
+      <div>
+        <h1>VerifyAI</h1>
+        <div class="tagline">See the evidence behind the headline.</div>
+      </div>
+    </div>
+    <div class="badge">PROJECT DEMO</div>
+  </header>
+
+  <section class="hero">
+    <h2>AI-assisted news credibility checking</h2>
+    <p>
+      VerifyAI helps users assess news posts, articles, images, and links. It highlights unsupported claims,
+      explains missing evidence, assigns a Reality Score, and connects users to independent verification resources.
+    </p>
+    <div class="pills">
+      <span class="pill">📝 Text analysis</span>
+      <span class="pill">🖼️ Image checking</span>
+      <span class="pill">🔗 Link checking</span>
+      <span class="pill">🤖 AI explainer</span>
+      <span class="pill">📊 Reality Meter</span>
+      <span class="pill">📚 Resources</span>
+      <span class="pill">🎥 Videos</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <h3>📥 Demo news post</h3>
+      <p class="small">This is a fictional example created for the project demonstration.</p>
+
+      <textarea id="newsText">BREAKING: A fictional city has banned all electric scooters after a viral post claimed that scooters caused a 300% increase in accidents last month. The post says an unnamed official confirmed the ban and warns residents not to use scooters. No official announcement, police report, or named source is included.</textarea>
+
+      <div class="input-row">
+        <input class="input-box" id="newsUrl" value="https://example-news-demo.com/scooter-ban" />
+        <input class="input-box" id="imageUrl" placeholder="Optional image URL" />
+      </div>
+
+      <button class="btn primary" onclick="startDemo()">▶ Start Demo</button>
+    </div>
+
+    <div class="card meter-card">
+      <h3>📊 Reality Meter</h3>
+      <div class="ring" id="ring">
+        <div class="inner">
+          <div>
+            <div class="score" id="score">—</div>
+            <div class="score-label">REALITY SCORE</div>
+          </div>
+        </div>
+      </div>
+      <div class="verdict" id="verdict">Awaiting analysis</div>
+      <div class="scale"><div class="marker" id="marker" style="left:50%"></div></div>
+      <p class="small" style="text-align:center">
+        The Reality Score estimates how well the available evidence supports the content. It is not a definitive fact-check.
+      </p>
+      <div class="signals" id="signals">
+        <div class="signal warn">🔍 Click “Start Demo” to analyze the sample post.</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="result" id="result">
+    <div class="grid" style="margin-top:18px">
+      <div class="card">
+        <h3>🧠 What VerifyAI found</h3>
+        <p class="small">
+          VerifyAI found limited evidence for the central claim. The post uses urgent language, refers to an unnamed official,
+          and does not link to an official announcement or incident data.
+        </p>
+        <div class="claims">
+          <div class="claim unsupported">
+            <strong>“Electric scooters caused a 300% increase in accidents last month.”</strong>
+            <div class="status">Likely unsupported</div>
+            <p class="small">No dataset, police report, hospital record, or named official is cited. A percentage increase also needs a clear baseline and time period.</p>
+          </div>
+          <div class="claim needs">
+            <strong>“The city has banned all electric scooters.”</strong>
+            <div class="status">Needs verification</div>
+            <p class="small">Check the city government website, official social-media accounts, and local news reporting for an official announcement.</p>
+          </div>
+          <div class="claim needs">
+            <strong>“An unnamed official confirmed the ban.”</strong>
+            <div class="status">Needs verification</div>
+            <p class="small">An unnamed source cannot be independently checked. Look for a named spokesperson, press release, or direct video statement.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📚 Verification resources</h3>
+        <div class="resources">
+          <a class="resource r1" target="_blank" rel="noopener" href="https://toolbox.google.com/factcheck/explorer">
+            <span>Google Fact Check Explorer</span><span>Search fact-checks →</span>
+          </a>
+          <a class="resource r2" target="_blank" rel="noopener" href="https://apnews.com/hub/fact-checking">
+            <span>AP Fact Check</span><span>News verification →</span>
+          </a>
+          <a class="resource r3" target="_blank" rel="noopener" href="https://www.snopes.com/">
+            <span>Snopes</span><span>Claim investigations →</span>
+          </a>
+          <a class="resource r4" target="_blank" rel="noopener" href="https://www.poynter.org/ifcn/">
+            <span>IFCN Fact-Checkers</span><span>Global network →</span>
+          </a>
+        </div>
+
+        <h3 style="margin-top:20px">🎥 Related videos</h3>
+        <div class="videos">
+          <a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=how+to+fact+check+viral+news+claims">
+            <div class="vicon">▶️</div>
+            <div><strong>How to fact-check a viral claim</strong><div class="small">Open related video results</div></div>
+          </a>
+          <a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=how+to+identify+misinformation+news+literacy">
+            <div class="vicon">▶️</div>
+            <div><strong>How to identify misinformation</strong><div class="small">Open related video results</div></div>
+          </a>
+          <a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=reverse+image+search+fact+checking">
+            <div class="vicon">▶️</div>
+            <div><strong>Reverse-image search tutorial</strong><div class="small">Open related video results</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card chat">
+      <h3>🤖 Ask VerifyAI</h3>
+      <div class="log" id="log">
+        <div class="msg bot">
+          Demo ready. Ask: <strong>“Why is the Reality Score low?”</strong>, 
+          <strong>“What is fake about this news?”</strong>, or 
+          <strong>“How can I verify the scooter ban?”</strong>
+        </div>
+      </div>
+      <div class="chat-row">
+        <input id="chatInput" placeholder="Ask VerifyAI about the demo news..." onkeydown="if(event.key==='Enter') send()" />
+        <button class="send" onclick="send()">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="notice">
+    This demo uses a fictional news post. VerifyAI provides an AI-assisted preliminary assessment, not a definitive fact-check.
+  </div>
+
+  <footer>VerifyAI — See the evidence behind the headline.</footer>
+</div>
+
+<script>
+function startDemo() {
+  document.getElementById("result").classList.add("show");
+  setScore(28, "Likely unsupported");
+
+  const signals = [
+    ["bad", "🔥 Urgent “BREAKING” language detected without a clear source."],
+    ["bad", "📚 No official announcement, report, dataset, or named source is cited."],
+    ["warn", "🔢 A “300% increase” is specific but lacks a baseline, time period, and source."],
+    ["warn", "👤 The claimed confirmation comes from an unnamed official."],
+    ["good", "🔗 A source link was provided, allowing publisher and provenance checks."]
+  ];
+
+  const container = document.getElementById("signals");
+  container.innerHTML = "";
+  signals.forEach((item, index) => {
+    setTimeout(() => {
+      const div = document.createElement("div");
+      div.className = "signal " + item[0];
+      div.textContent = item[1];
+      container.appendChild(div);
+    }, index * 350);
+  });
+
+  addBot("I analyzed the demo post and assigned a Reality Score of 28/100: Likely unsupported. The main concern is that the accident statistic and scooter ban are not supported by a named official source or verifiable data. Ask me, “What is fake about this news?”");
+
+  document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+}
+
+function setScore(score, label) {
+  const degrees = Math.round(score * 3.6);
+  document.getElementById("ring").style.background =
+    `conic-gradient(#10B981 0deg, #10B981 ${degrees}deg, #E5E7EB ${degrees}deg 360deg)`;
+  document.getElementById("score").textContent = score;
+  document.getElementById("verdict").textContent = label;
+  document.getElementById("marker").style.left = score + "%";
+}
+
+function addBot(text) {
+  const log = document.getElementById("log");
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function addUser(text) {
+  const log = document.getElementById("log");
+  const div = document.createElement("div");
+  div.className = "msg user";
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function send() {
+  const input = document.getElementById("chatInput");
+  const question = input.value.trim();
+  if (!question) return;
+  addUser(question);
+  input.value = "";
+
+  setTimeout(() => {
+    const q = question.toLowerCase();
+    let answer;
+
+    if (q.includes("fake") || q.includes("wrong")) {
+      answer = "VerifyAI does not label the entire post as fake. It flags two major concerns: the 300% accident increase has no cited data or baseline, and the scooter ban is attributed to an unnamed official. These issues make the central claims unsupported or unverified based on the available information.";
+    } else if (q.includes("score") || q.includes("why")) {
+      answer = "The Reality Score is 28/100 because the post includes sensational ‘BREAKING’ wording, lacks a primary source, uses an unnamed official, and provides no evidence for the 300% statistic. A low score means the evidence is weak—not automatically that every detail is false.";
+    } else if (q.includes("verify") || q.includes("check")) {
+      answer = "First, visit the city government’s official website and social-media accounts. Then search for the city name plus ‘electric scooter ban’ in local news. Finally, look for the original accident statistics from police, transport authorities, or hospitals. Google Fact Check Explorer can also help locate existing fact-checks.";
+    } else if (q.includes("image") || q.includes("photo")) {
+      answer = "For an image, use reverse-image search to find its earliest appearance and check whether it was taken from a different event. Compare visible details with reliable reporting, and search the image in Google Fact Check Explorer.";
+    } else {
+      answer = "Focus on the most important claim: the claimed 300% increase. Find the original data source, check the time period and baseline, then look for independent reporting. If no primary source exists, treat the claim as unverified.";
+    }
+
+    addBot(answer);
+  }, 500);
+}
+</script>
+</body>
+</html>
